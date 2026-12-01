@@ -42,6 +42,21 @@ the env at `MAKEFUN_ENV_URL`. It is a bitboard alpha-beta search:
 - The rest of the tree (this README, LICENSE) is at most 8,192 bytes in
   all, and no file over 4,096.
 
+## Local results (kit env + scorer, practice trials)
+
+| trial | Elo | W / D / L | think time (of 360 s) |
+|---|---:|---:|---:|
+| 0 | 1224 | 6 / 11 / 7 | 295 s at 8,000 nodes/move |
+| 1 | 1219 | 5 / 14 / 5 | 179 s at 6,000 nodes/move |
+| 2 | 1166 | 7 / 9 / 8 | 170 s at 6,000 nodes/move (packed entry) |
+
+A faithful checkers-lite depth-7 replica (the house baseline's design)
+measured Elo 470 on trial-0 and 465 on trial-1 on the same harness — it
+burns its whole 360 s clock by about game 17 and loses the rest on time.
+Mean lead over the baseline: about +750 Elo. Determinism verified:
+identical move sequences across fresh processes for the same position
+sequence; perft from the start position is 7 / 49 / 302 / 1469 / 7361.
+
 ## The clock
 
 The env gives the engine 360 seconds of thinking for a trial of up to
