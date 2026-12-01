@@ -3,7 +3,7 @@ U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("MAKEFUN_ENV_URL is not set")
 F="abcdefgh"
 S=[-1]*128;J=[-1]*128
 for q in range(32):
- r=q>>2;f=(q&3)*2+r&1
+ r=q>>2;f=(q&3)*2+(r&1)
  for d in range(4):
   a=r+(1,1,-1,-1)[d];b=f+(-1,1,-1,1)[d]
   if 0<=a<8 and 0<=b<8:S[q*4+d]=a*4+(b>>1)
@@ -13,13 +13,13 @@ CR=[(1<<28)|(1<<29)|(1<<30)|(1<<31),15]
 P=[0,0,2,4,7,11,16,0]
 M=[0]*32;K=[0]*32
 for q in range(32):
- r=q>>2;f=(q&3)*2+r&1
+ r=q>>2;f=(q&3)*2+(r&1)
  m=P[r]
  if 2<=r<=5 and 2<=f<=5:m+=3
  if f==0 or f==7:m-=1
  if r==0:m+=8 if f in(2,6) else 4 if f==4 else 0
  M[q]=m;K[q]=3*(min(f,7-f)+min(r,7-r))-6
-BUD=8000;MATE=100000
+BUD=6000;MATE=100000
 TT={};N=[0];AB=[False];KL=[0]*256;HI=[0]*2048
 def bits(m):
  while m:
@@ -84,10 +84,15 @@ def sr(b,w,k,sd,qu,pl,dp,a,be,py):
   tm=e[3]
  ms.sort(key=lambda v:-((6<<30)if v==tm else(5<<30)+(v>>10).bit_count()*8+(v>>42&1) if v>>10 else(4<<30)if v>>42 else(3<<30)+1 if v==KL[py*2] else(3<<30)if v==KL[py*2+1] else HI[sd*1024+(v&1023)]))
  a0=a;best=-MATE-1;bm=ms[0]
- for mv in ms:
+ for ix,mv in enumerate(ms):
   f=mv&31;t=mv>>5&31;c=mv>>10&0xFFFFFFFF;cr=mv>>42
   nb,nw,nk,ns=mk(b,w,k,sd,f,t,c,cr)
-  s=-sr(nb,nw,nk,ns,0 if c else qu+1,pl,dp-1,-be,-a,py+1)
+  q2=0 if c else qu+1
+  if ix:
+   s=-sr(nb,nw,nk,ns,q2,pl,dp-1,-a-1,-a,py+1)
+   if AB[0]:return 0
+   if a<s<be:s=-sr(nb,nw,nk,ns,q2,pl,dp-1,-be,-a,py+1)
+  else:s=-sr(nb,nw,nk,ns,q2,pl,dp-1,-be,-a,py+1)
   if AB[0]:return 0
   if s>best:best=s;bm=mv
   if s>a:a=s
